@@ -64,7 +64,8 @@ class ProfileHeader extends StatelessWidget {
           ],
         );
 
-        return Container(
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -105,23 +106,27 @@ class _ProfilePhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.15),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: CircleAvatar(
-        radius: 52,
-        backgroundColor: colorScheme.primaryContainer,
-        backgroundImage: AssetImage(imagePath),
+    return Semantics(
+      image: true,
+      label: 'Profile photograph of $fullName',
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colorScheme.surface,
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.shadow.withValues(alpha: 0.15),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: CircleAvatar(
+          radius: 52,
+          backgroundColor: colorScheme.primaryContainer,
+          backgroundImage: AssetImage(imagePath),
+        ),
       ),
     );
   }

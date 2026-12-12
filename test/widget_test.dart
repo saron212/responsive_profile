@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:responsive_profile/data/profile_data.dart';
 import 'package:responsive_profile/main.dart';
 import 'package:responsive_profile/screens/profile_screen.dart';
-import 'package:responsive_profile/theme/app_theme.dart';
 import 'package:responsive_profile/widgets/empty_state.dart';
 import 'package:responsive_profile/widgets/project_card.dart';
 import 'package:responsive_profile/widgets/skill_chip.dart';
@@ -26,19 +25,33 @@ void main() {
   ) async {
     await pumpProfileApp(tester, size: const Size(1200, 1000));
 
+    // Profile header.
     expect(find.text(ProfileData.fullName), findsOneWidget);
     expect(find.text(ProfileData.professionalTitle), findsOneWidget);
     expect(find.text(ProfileData.roles), findsOneWidget);
     expect(find.byType(CircleAvatar), findsOneWidget);
 
+    // Section headings.
     expect(find.text('About'), findsOneWidget);
     expect(find.text('Skills'), findsOneWidget);
     expect(find.text('Projects'), findsOneWidget);
     expect(find.text('Contact'), findsOneWidget);
 
+    // Contact information.
     expect(find.text(ProfileData.email), findsOneWidget);
     expect(find.text(ProfileData.phone), findsOneWidget);
     expect(find.text(ProfileData.githubLabel), findsOneWidget);
+  });
+
+  testWidgets('uses the copied profile photo asset', (
+    WidgetTester tester,
+  ) async {
+    await pumpProfileApp(tester, size: const Size(1200, 1000));
+
+    final CircleAvatar avatar = tester.widget(find.byType(CircleAvatar));
+    final AssetImage image = avatar.backgroundImage! as AssetImage;
+
+    expect(image.assetName, 'assets/images/profile.jpg');
   });
 
   testWidgets('shows all 11 skills exactly once', (WidgetTester tester) async {
@@ -99,8 +112,59 @@ void main() {
 
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expect(find.byType(ListView), findsNothing);
+
+    // Content is constrained and centered.
+    expect(find.byType(ConstrainedBox), findsWidgets);
+
     expect(tester.takeException(), isNull);
     expect(find.byType(ProjectCard), findsNWidgets(3));
+  });
+
+  testWidgets('theme toggle switches between light and dark themes', (
+    WidgetTester tester,
+  ) async {
+    await pumpProfileApp(tester, size: const Size(1200, 1000));
+
+    // The app starts in light mode and shows a moon icon.
+    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.light_mode_rounded), findsNothing);
+
+    // The theme toggle must be at least 48x48 logical pixels.
+    final Size toggleSize = tester.getSize(find.byType(IconButton));
+    expect(toggleSize.width, greaterThanOrEqualTo(48));
+    expect(toggleSize.height, greaterThanOrEqualTo(48));
+
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+
+    final BuildContext context = tester.element(find.byType(ProfileScreen));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
+
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+
+    final BuildContext lightContext = tester.element(
+      find.byType(ProfileScreen),
+    );
+    expect(Theme.of(lightContext).brightness, Brightness.light);
+    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+  });
+
+  testWidgets('provides semantic labels for the photo and theme toggle', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+
+    await pumpProfileApp(tester, size: const Size(1200, 1000));
+
+    expect(
+      find.bySemanticsLabel('Profile photograph of Saron Anbesaw'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Switch to dark theme'), findsOneWidget);
+
+    handle.dispose();
   });
 
   testWidgets('shows the empty state when there are no projects', (
@@ -114,8 +178,11 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
-        home: const ProfileScreen(projects: []),
+        home: ProfileScreen(
+          isDarkMode: false,
+          onToggleTheme: () {},
+          projects: const [],
+        ),
       ),
     );
     await tester.pumpAndSettle();

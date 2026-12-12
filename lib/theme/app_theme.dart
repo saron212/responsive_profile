@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Central place for the application theme and shared design values.
+/// Central place for the light and dark themes.
+///
+/// Both themes are built from the same seed colour, so the application keeps a
+/// single, cohesive accent colour in both brightness modes.
 class AppTheme {
   // Private constructor: this class only holds static configuration.
   AppTheme._();
 
-  /// The accent colour used to generate the colour scheme.
+  /// The accent colour used to generate both colour schemes.
   static const Color seedColor = Color(0xFF4F46E5);
 
   // Shared shape and sizing values keep the design consistent.
@@ -14,20 +17,22 @@ class AppTheme {
   static const double pillRadius = 999;
   static const double maxContentWidth = 1100;
 
-  static final ThemeData light = _buildLightTheme();
+  static final ThemeData light = _buildTheme(Brightness.light);
+  static final ThemeData dark = _buildTheme(Brightness.dark);
 
-  static ThemeData _buildLightTheme() {
+  static ThemeData _buildTheme(Brightness brightness) {
     final ColorScheme colorScheme = ColorScheme.fromSeed(
       seedColor: seedColor,
-      brightness: Brightness.light,
+      brightness: brightness,
     );
 
     final ThemeData base = ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: colorScheme,
     );
 
-    // A consistent, readable typography scale.
+    // A consistent, readable typography scale for both themes.
     final TextTheme textTheme = base.textTheme.copyWith(
       headlineMedium: base.textTheme.headlineMedium?.copyWith(
         fontWeight: FontWeight.w700,

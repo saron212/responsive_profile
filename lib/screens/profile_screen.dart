@@ -12,12 +12,19 @@ import '../widgets/skill_chip.dart';
 
 /// The single screen of the application.
 ///
-/// It uses a responsive layout: one column on narrow screens and two columns
-/// on wide screens. The [projects] parameter defaults to the real project list
-/// and can be replaced with an empty list to show the empty state.
+/// It receives the current theme state and a callback so that the theme can be
+/// toggled from the AppBar. The [projects] parameter defaults to the real
+/// project list and can be replaced with an empty list to show the empty state.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, this.projects = ProfileData.projects});
+  const ProfileScreen({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleTheme,
+    this.projects = ProfileData.projects,
+  });
 
+  final bool isDarkMode;
+  final VoidCallback onToggleTheme;
   final List<Project> projects;
 
   // The layout switches to two columns at this width.
@@ -26,7 +33,39 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Portfolio')),
+      appBar: AppBar(
+        title: const Text('Portfolio'),
+        actions: [
+          Semantics(
+            button: true,
+            label: isDarkMode
+                ? 'Switch to light theme'
+                : 'Switch to dark theme',
+            child: IconButton(
+              tooltip: isDarkMode
+                  ? 'Switch to light theme'
+                  : 'Switch to dark theme',
+              onPressed: onToggleTheme,
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (Widget child, Animation<double> animation) {
+                  return RotationTransition(
+                    turns: animation,
+                    child: FadeTransition(opacity: animation, child: child),
+                  );
+                },
+                child: Icon(
+                  isDarkMode
+                      ? Icons.light_mode_rounded
+                      : Icons.dark_mode_rounded,
+                  key: ValueKey<bool>(isDarkMode),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           // Below 600 logical pixels we use a single scrolling column.
