@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/profile_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const ProfileApp());
@@ -15,10 +16,7 @@ class ProfileApp extends StatelessWidget {
     return MaterialApp(
       title: 'Saron Anbesaw - Portfolio',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
-      ),
+      theme: AppTheme.light,
       home: const ProfileScreen(),
     );
   }

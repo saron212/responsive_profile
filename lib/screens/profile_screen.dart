@@ -2,163 +2,189 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/profile_data.dart';
 import '../models/project_model.dart';
+import '../theme/app_theme.dart';
+import '../widgets/contact_row.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/profile_header.dart';
+import '../widgets/project_card.dart';
+import '../widgets/section_title.dart';
+import '../widgets/skill_chip.dart';
 
-/// The first version of the profile screen.
+/// The single screen of the application.
 ///
-/// Everything is written inline here so that the basic screen is easy to
-/// understand. Later commits move these parts into reusable widgets.
+/// It uses a responsive layout: one column on narrow screens and two columns
+/// on wide screens. The [projects] parameter defaults to the real project list
+/// and can be replaced with an empty list to show the empty state.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.projects = ProfileData.projects});
+
+  final List<Project> projects;
+
+  // The layout switches to two columns at this width.
+  static const double breakpoint = 600;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Portfolio')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          // Profile header.
-          Center(
-            child: CircleAvatar(
-              radius: 56,
-              backgroundImage: const AssetImage(ProfileData.profileImagePath),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            ProfileData.fullName,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            ProfileData.professionalTitle,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            ProfileData.roles,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 28),
-
-          // About section.
-          Text('About', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(
-            ProfileData.about,
-            style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
-          ),
-          const SizedBox(height: 28),
-
-          // Skills section.
-          Text('Skills', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final String skill in ProfileData.skills)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    skill,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 28),
-
-          // Projects section.
-          Text('Projects', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          for (final Project project in ProfileData.projects)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(project.title, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 6),
-                      Text(
-                        project.description,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        project.category,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        project.repositoryUrl,
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-
-          // Contact section.
-          Text('Contact', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          _contactRow(theme, Icons.email_outlined, 'Email', ProfileData.email),
-          _contactRow(theme, Icons.phone_outlined, 'Phone', ProfileData.phone),
-          _contactRow(
-            theme,
-            Icons.code_rounded,
-            'GitHub',
-            ProfileData.githubLabel,
-          ),
-        ],
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          // Below 600 logical pixels we use a single scrolling column.
+          if (constraints.maxWidth < breakpoint) {
+            return _buildNarrowLayout(context);
+          }
+          return _buildWideLayout(context);
+        },
       ),
     );
   }
 
-  Widget _contactRow(
-    ThemeData theme,
-    IconData icon,
-    String title,
-    String value,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(icon, color: theme.colorScheme.primary),
-          const SizedBox(width: 12),
-          Column(
+  Widget _buildNarrowLayout(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      children: [
+        _profileHeader(),
+        const SizedBox(height: 28),
+        _aboutSection(context),
+        const SizedBox(height: 28),
+        _skillsSection(context),
+        const SizedBox(height: 28),
+        _projectsSection(context),
+        const SizedBox(height: 28),
+        _contactSection(context),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Widget _buildWideLayout(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppTheme.maxContentWidth),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: theme.textTheme.labelMedium),
-              Text(value, style: theme.textTheme.bodyMedium),
+              // Left column: profile, about, and skills.
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _profileHeader(),
+                    const SizedBox(height: 28),
+                    _aboutSection(context),
+                    const SizedBox(height: 28),
+                    _skillsSection(context),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 28),
+              // Right column: projects and contact information.
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _projectsSection(context),
+                    const SizedBox(height: 28),
+                    _contactSection(context),
+                  ],
+                ),
+              ),
             ],
           ),
-        ],
+        ),
       ),
+    );
+  }
+
+  Widget _profileHeader() {
+    return ProfileHeader(
+      fullName: ProfileData.fullName,
+      title: ProfileData.professionalTitle,
+      roles: ProfileData.roles,
+      imagePath: ProfileData.profileImagePath,
+    );
+  }
+
+  Widget _aboutSection(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle(title: 'About'),
+        Text(
+          ProfileData.about,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _skillsSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle(title: 'Skills'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final String skill in ProfileData.skills)
+              SkillChip(skill: skill),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _projectsSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle(title: 'Projects'),
+        if (projects.isEmpty)
+          const EmptyState()
+        else
+          Column(
+            children: [
+              for (final Project project in projects)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: ProjectCard(project: project),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _contactSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle(title: 'Contact'),
+        ContactRow(
+          icon: Icons.email_outlined,
+          title: 'Email',
+          value: ProfileData.email,
+        ),
+        const SizedBox(height: 10),
+        ContactRow(
+          icon: Icons.phone_outlined,
+          title: 'Phone',
+          value: ProfileData.phone,
+        ),
+        const SizedBox(height: 10),
+        ContactRow(
+          icon: Icons.code_rounded,
+          title: 'GitHub',
+          value: ProfileData.githubLabel,
+        ),
+      ],
     );
   }
 }
