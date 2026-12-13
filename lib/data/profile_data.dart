@@ -11,6 +11,10 @@ class ProfileData {
   static const String fullName = 'Saron Anbesaw';
   static const String professionalTitle = 'Software Engineering Student';
   static const String roles = 'Full-Stack Web Developer | Mobile App Developer';
+  static const List<String> roleList = <String>[
+    'Full-Stack Web Developer',
+    'Mobile App Developer',
+  ];
 
   static const String profileImagePath = 'assets/images/profile.jpg';
 
@@ -23,24 +27,25 @@ class ProfileData {
 
   // Contact details.
   static const String email = 'saron.anbesaw1@gmail.com';
+  static const String emailUrl = 'mailto:saron.anbesaw1@gmail.com';
   static const String phone = '+251 970919207';
+  static const String phoneUrl = 'tel:+251970919207';
   static const String githubUrl = 'https://github.com/saron212';
   static const String githubLabel = 'github.com/saron212';
 
-  /// All 11 skills, each listed exactly once.
+  /// All 11 skills, each listed exactly once, in presentation order.
   static const List<String> skills = [
     // Programming languages
     'Python',
     'C++',
-    'Java',
     'Dart',
-    'JavaScript',
+    'Flutter',
+    'Java',
     // Web development
     'HTML5',
     'CSS',
+    'JavaScript',
     'MySQL',
-    // Mobile development
-    'Flutter',
     // Tools and other skills
     'Git',
     'Problem Solving',

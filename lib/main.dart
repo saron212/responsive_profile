@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 
 import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
@@ -33,11 +34,13 @@ class _ProfileAppState extends State<ProfileApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Saron Anbesaw - Portfolio',
+      title: 'Saron Anbesaw | Software Developer',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 350),
+      themeAnimationCurve: Curves.easeOutCubic,
       home: ProfileScreen(isDarkMode: _isDarkMode, onToggleTheme: _toggleTheme),
     );
   }
