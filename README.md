@@ -18,7 +18,7 @@ These are genuine screenshots captured from the final release web build at a **4
 
 | Light mode - skills and projects | Dark mode - skills and projects |
 | --- | --- |
-| ![Light mode - scrolled skills and projects](screenshots/light_phone_details.png) | ![Dark mode - scrolled skills and projects](screenshots/dark_phone_details.png) |
+| ![Light mode - scrolled skills and projects](<screenshots/Light mode - skills and projects.jpg>) | ![Dark mode - scrolled skills and projects](<screenshots/Dark mode - skills and projects.jpg>) |
 
 ### Wide layout (tablet / desktop)
 
